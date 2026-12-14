@@ -143,7 +143,7 @@ function taskDraft(s: AppState, q: string): Reply {
   const team = /team/.test(norm(q));
   return {
     text: `Here's the instruction for ${team ? 'the purchase team' : user.name.split(' ')[0]}. Edit anything before sending.`,
-    draft: { kind: 'task', title: 'Team instruction', status: 'pending', payload: { assigneeId: user.id, who: team ? 'Purchase team (Priya Shah)' : user.name, title: body.charAt(0).toUpperCase() + body.slice(1), priority: /urgent|asap|today/.test(norm(q)) ? 'High' : 'Normal', due: addDays(TODAY, due), related } },
+    draft: { kind: 'task', title: 'Team instruction', status: 'pending', payload: { assigneeId: user.id, who: team ? 'Purchase team (Sameer Shah)' : user.name, title: body.charAt(0).toUpperCase() + body.slice(1), priority: /urgent|asap|today/.test(norm(q)) ? 'High' : 'Normal', due: addDays(TODAY, due), related } },
   };
 }
 function assignDraft(s: AppState, q: string): Reply {

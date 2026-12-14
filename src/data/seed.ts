@@ -3,7 +3,7 @@ import type {
 } from './types';
 import { addDays, FX, TODAY } from '@/lib/format';
 
-export const SEED_VERSION = 13;
+export const SEED_VERSION = 14;
 
 export const VAT_CATEGORIES: Record<string, number> = {
   'Standard 20%': 0.2,
@@ -52,7 +52,7 @@ const products: Product[] = [
 
 const users: User[] = [
   { id: 'u_owner', name: 'Vikram Desai', role: 'owner', title: 'Owner & Director', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
-  { id: 'u_priya', name: 'Priya Shah', role: 'admin', title: 'Operations Admin', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
+  { id: 'u_priya', name: 'Sameer Shah', role: 'admin', title: 'Operations Admin', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_rahul', name: 'Rahul Mehta', role: 'employee', title: 'Senior Trader · UK', commissionPct: 8, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_dhruv', name: 'Dhruv Patel', role: 'employee', title: 'Trader · UK', commissionPct: 7, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_aisha', name: 'Aisha Khan', role: 'employee', title: 'Account Manager · UK', commissionPct: 7, probation: false, active: true, twoStep: false, deviceApproved: true },
