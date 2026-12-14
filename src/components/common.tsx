@@ -24,9 +24,13 @@ export function ScopePill() {
   const s = useApp();
   if (s.role === 'employee') return null;
   return (
-    <Press onPress={() => pick('Show figures for', [{ key: 'ALL', title: 'Combined', sub: 'TVD UK and TVD NL' }, { key: 'UK', title: 'TVD UK' }, { key: 'NL', title: 'TVD NL' }], (k) => act.setScope(k as 'ALL' | 'UK' | 'NL'), s.scope)}
+    <Press onPress={() => pick('Show figures for', [
+      { key: 'ALL', title: 'Combined', sub: 'TVD UK and TVD NL · transfers between them left out' },
+      { key: 'UK', title: 'TVD UK', sub: 'Trade with clients and suppliers only' }, { key: 'UK+', title: 'TVD UK with transfers', sub: 'Also UK ↔ NL transfer paperwork and settlements' },
+      { key: 'NL', title: 'TVD NL', sub: 'Trade with clients and suppliers only' }, { key: 'NL+', title: 'TVD NL with transfers', sub: 'Also UK ↔ NL transfer paperwork and settlements' },
+    ], (k) => { act.setScope(k.replace('+', '') as 'ALL' | 'UK' | 'NL'); act.setSettings({ showIntercompany: k.endsWith('+') }); }, `${s.scope}${s.scope !== 'ALL' && s.settings.showIntercompany ? '+' : ''}`)}
       accessibilityLabel={`Company: ${SCOPE_LABEL[s.scope]}. Change`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 16, borderRadius: 999, backgroundColor: t.dark ? t.surface : 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: t.glassBorder }}>
-      <T v="small" style={{ fontFamily: font.medium }}>{SCOPE_LABEL[s.scope]}</T>
+      <T v="small" style={{ fontFamily: font.medium }}>{SCOPE_LABEL[s.scope]}{s.scope !== 'ALL' && s.settings.showIntercompany ? ' + transfers' : ''}</T>
       <ChevronDown size={15} color={t.text} />
     </Press>
   );

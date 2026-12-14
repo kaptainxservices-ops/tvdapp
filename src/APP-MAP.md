@@ -139,12 +139,18 @@ SETTINGS      People: users · permissions · client mapping and access
 | Home "See more → Payments" (second payment tile) | Removed: Home → Payment records; the Payments list is Money → To collect → See all. Slot now Tasks |
 | Home "New Invoice", "Add Payment" | New proforma (that is what it makes); Payment (asks which kind) |
 
+## UK ↔ NL stock transfers (intercompany)
+- Where: phone quick actions ("UK ↔ NL", owner and admin), website sidebar "UK ↔ NL", and New → Stock transfer on the website. Staff don't see it.
+- A transfer is stock one TVD company sells to the other, to put it where it sells best. Prices start at cost (editable), so neither company books a profit on the move.
+- Paperwork, all linked by the transfer reference (IC-…): the sender issues a proforma and a sales invoice; the receiver gets a purchase order and the supplier bill. The stock leaves the sender's warehouse into "on the way" (counted in neither company) and joins the receiver's warehouse at "Confirm arrival". "Settle" pays it between the two banks and marks the invoice, bill and order paid.
+- Showing or hiding it: the combined view always leaves transfer paperwork and settlements out of documents, sales, purchases and money, because across the group they cancel out. In TVD UK or TVD NL on its own, the "Transfers hidden / shown" switch beside the company switch (website) or "TVD NL with transfers" in the company picker (phone) adds them back. Search always finds a transfer document by its number. Rule lives in `hideIntercompany` / `listedDocs` in `store/selectors.ts`.
+
 ## Desktop website (web, window ≥ 1024 px)
 The website has the phone app's look (Inter, the same colours, white squircle cards with grain, gradient hero cards, pill buttons, the Assistant orb) but its own page layouts. Code lives in `src/web/`. The older airport-style frame is kept, unused, in `src/components/desktop/` in case it is wanted again.
 
 **Frame** (`web/shell.tsx`)
-- Left glass sidebar: Home, Deals, Mercer, Clients, Stock, Documents, Money (Payments for staff), Reports, Team (My results for staff), then Tasks and Messages, then Settings and the account menu (view as owner/admin/staff, light/dark/system, lock).
-- Top bar: search (Ctrl K), company switch (Combined, TVD UK, TVD NL), **New** (deal, proforma, purchase order, payment, client, supplier, task) and notifications. **New** is the one place to start new records; pages don't repeat "New X" buttons, except ones that fill in details from the page (for example "New deal" on a client).
+- Left glass sidebar: Home, Deals, Mercer, Clients, Stock, UK ↔ NL (owner and admin; badge = transfers on the way), Documents, Money (Payments for staff), Reports, Team (My results for staff), then Tasks and Messages, then Settings and the account menu (view as owner/admin/staff, light/dark/system, lock).
+- Top bar: search (Ctrl K), company switch (Combined, TVD UK, TVD NL), **New** (deal, proforma, purchase order, payment, client, supplier, stock transfer UK ↔ NL, task) and notifications. **New** is the one place to start new records; pages don't repeat "New X" buttons, except ones that fill in details from the page (for example "New deal" on a client).
 - Assistant panel on the right: docked from 1480 px wide; on smaller screens it slides in from the orb in the top bar (Ctrl J). It has two tabs. **For you** shows at most five suggestions for the page you are on, each with its own buttons; **Ask** is the same chat as the phone. When the panel is hidden, page-specific money-saving or risk advice shows once as a small note under the orb.
 
 **What the Assistant watches** (`web/assist.ts`, simulated rules over the sample data)

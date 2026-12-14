@@ -10,12 +10,14 @@ import { confirm, openSheet, toast } from '@/components/overlay';
 import { Restricted, Screen } from '@/components/screen';
 import { lineNet } from '@/data/seed';
 import type { CompanyId, Currency, Line, Transfer } from '@/data/types';
-import { compact, date, FX, money } from '@/lib/format';
+import { compact, convert, date, FX, money } from '@/lib/format';
 import { intercompanyBalance, productById, stockRows, stockTotals } from '@/store/selectors';
 import { act, useApp } from '@/store/store';
 import { useTheme } from '@/theme';
 import { celebrate } from '@/components/delight';
 import { GrainCard } from '@/components/premium';
+import WebTransfers from '@/web/pages/transfers';
+import { withWeb } from '@/web/route';
 
 const units = (t: Transfer) => t.lines.reduce((a, l) => a + l.qty, 0);
 
@@ -53,20 +55,23 @@ function Route({ from, to, qty, moving }: { from: CompanyId; to: CompanyId; qty:
   );
 }
 
-function NewTransfer({ close }: { close: () => void }) {
+/** A stock transfer between the two TVD companies. Prices start at cost: the group makes no profit selling to itself. */
+export function NewTransfer({ close, initialFrom = 'UK' }: { close: () => void; initialFrom?: CompanyId }) {
   const s = useApp();
-  const [from, setFrom] = useState<CompanyId>('UK');
-  const [currency, setCurrency] = useState<Currency>('EUR');
+  const [from, setFrom] = useState<CompanyId>(initialFrom);
+  const [currency, setCurrency] = useState<Currency>(initialFrom === 'UK' ? 'EUR' : 'GBP');
   const [lines, setLines] = useState<Line[]>([]);
   const [review, setReview] = useState(false);
   const to: CompanyId = from === 'UK' ? 'NL' : 'UK';
   const stock = stockRows(s, from);
   const short = lines.find((l) => l.qty > stock.find((r) => r.product.id === l.productId)!.available);
   const value = lineNet(lines.map((l) => ({ qty: l.qty, price: l.sell })));
+  // A product just added starts at its cost price in the transfer currency; you can still change it.
+  const setAtCost = (next: Line[]) => setLines(next.map((l) => (lines.some((o) => o.productId === l.productId) ? l : { ...l, sell: Math.round(convert(productById(s, l.productId).cost, 'GBP', currency)) })));
   const create = () => confirm({
-    title: 'Create transfer?', message: 'Generates the proforma, PO and invoice together and moves the stock into transit.', confirm: 'Create transfer',
+    title: 'Create transfer?', message: `${s.companies[from].short} issues a proforma and invoice; ${s.companies[to].short} gets a purchase order and the supplier bill. The stock goes into transit until ${s.companies[to].short} books it in.`, confirm: 'Create transfer',
     details: [['Route', `${from} → ${to}`], ['Value', money(value, currency)]],
-    onConfirm: () => { const ref = act.createTransfer({ from, to, currency, lines }); celebrate('plane'); setTimeout(() => toast(`${ref} created · 3 documents generated`), 900); },
+    onConfirm: () => { const ref = act.createTransfer({ from, to, currency, lines }); celebrate('plane'); setTimeout(() => toast(`${ref} created · 4 documents, 2 in each company`), 900); },
   });
   if (review) {
     return (
@@ -81,6 +86,7 @@ function NewTransfer({ close }: { close: () => void }) {
           <ListRow title="Proforma invoice" sub={`Issued by ${s.companies[from].short}`} value={money(value, currency)} />
           <ListRow title="Purchase order" sub={`Raised by ${s.companies[to].short}`} value={money(value, currency)} />
           <ListRow title="Invoice" sub={`Issued by ${s.companies[from].short}`} value={money(value, currency)} />
+          <ListRow title="Supplier bill" sub={`Booked by ${s.companies[to].short}`} value={money(value, currency)} />
         </Group>
         <Row gap={10}><Button flex kind="secondary" title="Back" onPress={() => setReview(false)} /><Button flex title="Create" onPress={() => { close(); create(); }} /></Row>
       </View>
@@ -93,14 +99,15 @@ function NewTransfer({ close }: { close: () => void }) {
       <KV k="Destination" v={s.companies[to].name} />
       <T v="caption" muted>Currency</T>
       <Chips bleed={false} value={currency} onChange={(c) => { setLines(lines.map((l) => ({ ...l, buy: Math.round((l.buy * FX[currency]) / FX[c]), sell: Math.round((l.sell * FX[currency]) / FX[c]) }))); setCurrency(c); }} options={['GBP', 'EUR', 'USD'] as const} />
-      <LineEditor s={s} company={from} lines={lines} currency={currency} onChange={setLines} mode="all" />
+      <LineEditor s={s} company={from} lines={lines} currency={currency} onChange={setAtCost} mode="all" />
+      <T v="caption" faint>Prices start at cost, so neither company books a profit on the move. Change a price to add a margin.</T>
       {short ? <T v="small" color="#E0483E">Only {stock.find((r) => r.product.id === short.productId)!.available} units of {productById(s, short.productId).model} are free in TVD {from}.</T> : null}
       <Button title="Review transfer" disabled={!lines.length || !!short || lines.some((l) => !(l.qty > 0 && l.sell > 0))} onPress={() => setReview(true)} />
     </View>
   );
 }
 
-export default function Transfers() {
+function MobileTransfers() {
   const t = useTheme();
   const s = useApp();
   if (s.role === 'employee') return <Restricted what="Intercompany transfers" />;
@@ -128,7 +135,7 @@ export default function Transfers() {
               <Row between><View><T v="heading">{x.ref}</T><T v="caption" faint>Sent {date(x.sentAt)}{x.receivedAt ? ` · received ${date(x.receivedAt)}` : ''}</T></View><Status s={x.status} /></Row>
               <Route from={x.from} to={x.to} qty={units(x)} moving={x.status === 'transit'} />
               <T v="small" muted>{x.lines.map((l) => `${l.qty} × ${productById(s, l.productId).model}`).join(', ')} · {money(x.value, x.currency)}</T>
-              <Row gap={7}>{docs.map((d) => <Button key={d.id} flex small kind="secondary" icon={ArrowRight} title={d.type === 'INV' ? 'Invoice' : d.type} onPress={() => go(`/doc/${d.id}`)} />)}</Row>
+              <Row gap={7}>{docs.map((d) => <Button key={d.id} flex small kind="secondary" icon={ArrowRight} title={({ PI: 'Proforma', PO: 'PO', INV: 'Invoice', SINV: 'Bill' } as Record<string, string>)[d.type] ?? d.type} onPress={() => go(`/doc/${d.id}`)} />)}</Row>
               {x.status === 'transit' ? <Button small title="Confirm arrival" onPress={() => confirm({ title: `Receive ${x.ref}?`, message: `${units(x)} units move from transit into the ${x.to} warehouse.`, confirm: 'Receive', onConfirm: () => { act.receiveTransfer(x.id); celebrate('stamp', 'Received'); setTimeout(() => toast('Stock received'), 700); } })} />
                 : x.settled < x.value ? <Button small kind="ghost" title={`Settle ${money(x.value - x.settled, x.currency)}`} onPress={() => confirm({ title: 'Settle intercompany balance?', message: `TVD ${x.to} pays TVD ${x.from}. Both bank ledgers update.`, confirm: 'Settle', onConfirm: () => { act.settleTransfer(x.id); toast('Settled on both ledgers'); } })} />
                 : <T v="caption" faint center>Settled</T>}
@@ -139,3 +146,5 @@ export default function Transfers() {
     </Screen>
   );
 }
+
+export default withWeb(MobileTransfers, WebTransfers);

@@ -19,7 +19,7 @@ import { Chip, FilterChip, Tile, useRail } from '@/components/toolbar';
 import { DOC_LABEL } from '@/data/seed';
 import type { Deal, Doc, DocStatus, DocType } from '@/data/types';
 import { compact, date, daysAgo, money, toGBP } from '@/lib/format';
-import { canSeeCost, docOutstanding, overdueDays, partyName, visibleDocs } from '@/store/selectors';
+import { canSeeCost, docOutstanding, overdueDays, partyName, listedDocs } from '@/store/selectors';
 import { act, useApp } from '@/store/store';
 import { font, useTheme, type Swatch } from '@/theme';
 import WebDocuments from '@/web/pages/documents';
@@ -99,7 +99,7 @@ function MobileDocuments() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(25);
 
-  const all = [...visibleDocs(s)].sort((a, b) => b.date.localeCompare(a.date));
+  const all = [...listedDocs(s)].sort((a, b) => b.date.localeCompare(a.date));
   const fields = commonFields(s);
   // Each view offers only the filters that mean something there; VAT counts come from that view's documents.
   const lensDocs = lens === 'sales' ? all.filter((d) => SALES_TYPES.includes(d.type)) : lens === 'purchases' ? all.filter((d) => BUY_TYPES.includes(d.type)) : all;

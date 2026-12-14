@@ -9,7 +9,7 @@ import { BankCard } from '@/components/wallet';
 import { DOC_LABEL } from '@/data/seed';
 import type { Payment } from '@/data/types';
 import { compact, date, money, toGBP } from '@/lib/format';
-import { canSeeBanks, docOutstanding, me, overdueDays, overdueDocs, partyName, payableDocs, receivableDocs, sumOutstanding, totalCash } from '@/store/selectors';
+import { canSeeBanks, docOutstanding, me, overdueDays, overdueDocs, partyName, payableDocs, receivableDocs, sumOutstanding, totalCash, hideIntercompany, isIntercompanyPayment } from '@/store/selectors';
 import { useApp } from '@/store/store';
 import { useAssistContext } from '../assist';
 import { Avatar, Badge, Btn, Card, CountUp, go, Grid, Hero, List, Page, Row, Section, Segmented, Table, type Col } from '../ui';
@@ -28,7 +28,7 @@ export default function Money() {
   const pay = banksOk ? payableDocs(s).sort((a, b) => a.due.localeCompare(b.due)) : [];
   const [cur, setCur] = useState<'ALL' | 'GBP' | 'EUR' | 'USD'>('ALL');
   const banks = s.banks.filter((b) => (s.scope === 'ALL' || b.company === s.scope) && (cur === 'ALL' || b.currency === cur));
-  const txns = useMemo(() => s.payments.filter((p) => (s.scope === 'ALL' || p.company === s.scope) && (!employee || (p.partyId && mine(p.partyId)))).sort((a, b) => b.at.localeCompare(a.at)), [s]); // eslint-disable-line react-hooks/exhaustive-deps
+  const txns = useMemo(() => s.payments.filter((p) => (s.scope === 'ALL' || p.company === s.scope) && !(hideIntercompany(s) && isIntercompanyPayment(p)) && (!employee || (p.partyId && mine(p.partyId)))).sort((a, b) => b.at.localeCompare(a.at)), [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cols: Col<Payment>[] = [
     { key: 'at', header: 'Date', w: 90, sort: (p) => p.at, render: (p) => <span className="w-small">{date(p.at)}</span> },

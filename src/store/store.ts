@@ -477,6 +477,8 @@ export const act = {
     makeDoc(s, { ...base, type: 'PI', company: i.from, partyId: toName });
     makeDoc(s, { ...base, type: 'PO', company: i.to, partyId: fromName });
     makeDoc(s, { ...base, type: 'INV', company: i.from, partyId: toName });
+    // The receiving company books the same invoice as a supplier bill, so both sets of books match.
+    makeDoc(s, { ...base, type: 'SINV', company: i.to, partyId: fromName });
     i.lines.forEach((l) => { const wh = takeStock(s, l.productId, i.from, l.qty, false); move(s, l.productId, i.from, wh, -l.qty, 'transfer_out', ref); });
     s.transfers.unshift({ id: uid('t'), ref, from: i.from, to: i.to, currency: i.currency, lines: i.lines, value, status: 'transit', sentAt: nowISO(), settled: 0 });
     log(s, 'Created intercompany transfer', `${ref} · ${i.from} → ${i.to}`, i.from);
@@ -497,6 +499,9 @@ export const act = {
     postPayment(s, { kind: 'paid', bankId: bankFor(s, t.to, t.currency), amount, currency: t.currency, ref: t.ref });
     postPayment(s, { kind: 'received', bankId: bankFor(s, t.from, t.currency), amount, currency: t.currency, ref: t.ref });
     t.settled = t.value;
+    // The invoice, supplier bill and purchase order of this transfer are now paid on both sides.
+    s.docs.filter((d) => d.notes === `Intercompany transfer ${t.ref}` && ['INV', 'SINV', 'PO'].includes(d.type)).forEach((d) => { d.paid = d.total; d.status = 'paid'; });
+    log(s, 'Settled intercompany transfer', t.ref, t.to);
   }),
 
   sendEmail: (e: Omit<Email, 'id' | 'at' | 'byId'>) => mutate((s) => { s.emails.unshift({ ...e, id: uid('em'), at: nowISO(), byId: meId(s) }); log(s, `Sent ${e.kind}`, e.to); }),

@@ -6,7 +6,7 @@ import { confirm, toast } from '@/components/overlay';
 import { DOC_LABEL } from '@/data/seed';
 import type { Doc, DocType } from '@/data/types';
 import { compact, date, money, toGBP } from '@/lib/format';
-import { canApprove, canSeeCost, docOutstanding, overdueDays, partyName, visibleDocs } from '@/store/selectors';
+import { canApprove, canSeeCost, docOutstanding, overdueDays, partyName, listedDocs } from '@/store/selectors';
 import { act, useApp } from '@/store/store';
 import { useAssistContext } from '../assist';
 import { Avatar, Btn, Cell, Chips, go, Page, SearchField, Segmented, Status, Table, type Col } from '../ui';
@@ -19,7 +19,7 @@ export default function Documents() {
   useAssistContext({ page: 'documents' });
   const costOk = canSeeCost(s);
   const approver = canApprove(s);
-  const all = useMemo(() => [...visibleDocs(s)].sort((a, b) => b.date.localeCompare(a.date)), [s]);
+  const all = useMemo(() => [...listedDocs(s)].sort((a, b) => b.date.localeCompare(a.date)), [s]);
   const waiting = all.filter((d) => d.status === 'pending' || d.status === 'changes');
   const [group, setGroup] = useState<Group>(approver && waiting.length ? 'check' : 'all');
   const [unpaidOnly, setUnpaidOnly] = useState<'any' | 'unpaid'>('any');

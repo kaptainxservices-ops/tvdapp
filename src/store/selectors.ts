@@ -51,6 +51,17 @@ export function visibleDeals(s: AppState, scope: Scope = s.scope): Deal[] {
   const id = meId(s);
   return s.deals.filter((d) => inScope(scope, d.company) && !(d.type === 'buy' && !canSeeCost(s)) && (!mine || d.employeeId === id || (d.clientId ? mine.has(d.clientId) : false)));
 }
+/** UK↔NL paperwork: the same goods sold by one TVD company and bought by the other. */
+export const isIntercompany = (d: Doc) => d.partyId.startsWith('ic_');
+/** Combined view always leaves it out (it would count twice); a single company shows it only when asked to. */
+export const hideIntercompany = (s: AppState, scope: Scope = s.scope) => scope === 'ALL' || !s.settings.showIntercompany;
+/** Settling a transfer moves cash between the two TVD banks; those movements carry the transfer's IC- reference. */
+export const isIntercompanyPayment = (p: { ref: string }) => p.ref?.startsWith('IC-');
+/** Documents for lists and totals: visible ones, without intercompany paperwork unless it is switched on. */
+export function listedDocs(s: AppState, scope: Scope = s.scope): Doc[] {
+  const hide = hideIntercompany(s, scope);
+  return visibleDocs(s, scope).filter((d) => !(hide && isIntercompany(d)));
+}
 export function visibleDocs(s: AppState, scope: Scope = s.scope): Doc[] {
   const mine = myClientIds(s);
   const deals = mine ? new Set(visibleDeals(s, 'ALL').map((d) => d.id)) : null;
@@ -160,7 +171,7 @@ export function salesDocs(s: AppState, f: Filters) {
   return s.docs.filter((d) => {
     if (d.type !== 'INV' && d.type !== 'CN' && d.type !== 'DN') return false;
     // Internal UK↔NL sales appear in each company's own view and are removed from the combined view.
-    if (d.partyId.startsWith('ic_') && f.scope === 'ALL') return false;
+    if (isIntercompany(d) && hideIntercompany(s, f.scope)) return false;
     const deal = s.deals.find((x) => x.id === d.dealId);
     return inScope(f.scope, d.company) && (!f.client || d.partyId === f.client) && (!f.currency || d.currency === f.currency)
       && (!f.country || s.parties.find((p) => p.id === d.partyId)?.country === f.country) && (!f.employee || (deal?.employeeId ?? d.byId) === f.employee)
@@ -172,7 +183,7 @@ export const salesTotal = (s: AppState, f: Filters) => salesDocs(s, f).reduce((a
 export function purchaseDocs(s: AppState, f: Filters) {
   return s.docs.filter((d) => {
     if (d.type !== 'PO' || ['draft', 'rejected', 'pending'].includes(d.status)) return false;
-    if (d.partyId.startsWith('ic_') && f.scope === 'ALL') return false;
+    if (isIntercompany(d) && hideIntercompany(s, f.scope)) return false;
     const deal = s.deals.find((x) => x.id === d.dealId);
     return inScope(f.scope, d.company) && (!f.currency || d.currency === f.currency) && (!f.employee || deal?.employeeId === f.employee)
       && (!f.client || deal?.clientId === f.client) && (!f.country || s.parties.find((p) => p.id === d.partyId)?.country === f.country) && (!f.days || daysAgo(d.date) <= f.days);

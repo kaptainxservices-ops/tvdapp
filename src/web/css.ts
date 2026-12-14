@@ -12,7 +12,8 @@ const GRAIN_DARK = grain(0.1);
 
 const swatchCss = Object.entries(SWATCHES).map(([k, v]) => `
 .w-hero.${k} { background-image: ${GRAIN}, radial-gradient(120% 90% at 96% 100%, ${v.glow} 0%, transparent 58%), linear-gradient(135deg, ${v.colors[0]} 0%, ${v.colors[1]} 55%, ${v.colors[2]} 100%); box-shadow: 0 18px 40px -12px ${v.colors[0]}88; }
-.w-badge-ic.${k} { background-image: ${GRAIN}, linear-gradient(135deg, ${v.colors[0]} 0%, ${v.colors[1]} 55%, ${v.colors[2]} 100%); }`).join('\n');
+.w-badge-ic.${k} { background-image: ${GRAIN}, linear-gradient(135deg, ${v.colors[0]} 0%, ${v.colors[1]} 55%, ${v.colors[2]} 100%); }
+.w.dk .w-hero.${k} { background-image: ${GRAIN_DARK}, radial-gradient(110% 85% at 100% 100%, ${v.colors[2]}55 0%, transparent 60%), linear-gradient(135deg, ${v.colors[0]}F2 0%, ${v.colors[0]} 45%, ${v.colors[1]} 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 44px -14px rgba(0,0,0,.6); }`).join('\n');
 
 const CSS = `
 .w { font-family: Inter_400Regular, Inter, system-ui, sans-serif; color: var(--text); font-size: 14px; line-height: 20px; letter-spacing: -0.15px; -webkit-font-smoothing: antialiased; font-feature-settings: 'tnum' 1, 'cv11' 1; }
@@ -52,7 +53,7 @@ const CSS = `
 .w-ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* surfaces */
-.w-card { position: relative; background-color: var(--surface); background-image: var(--grain); background-size: 160px; border: 1px solid var(--glassBorder); border-radius: 24px; box-shadow: var(--cardShadow); min-width: 0; }
+.w-card { position: relative; background-color: var(--surface); background-image: var(--grain), var(--sheen); background-size: 160px, 100% 100%; border: 1px solid var(--glassBorder); border-radius: 24px; box-shadow: var(--cardShadow); min-width: 0; }
 .w-card.pad { padding: 20px; }
 .w-card.lift { transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s; cursor: pointer; }
 .w-card.lift:hover { transform: translateY(-3px); box-shadow: var(--cardShadowHi); }
@@ -65,6 +66,9 @@ const CSS = `
 ${swatchCss}
 .w-badge-ic { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; flex-shrink: 0; position: relative; background-size: 160px, auto; }
 .w-badge-ic::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; border: 1px solid rgba(255,255,255,.32); }
+/* In the dark the pastel badges glare: dim them and thin the ring. */
+.w.dk .w-badge-ic { filter: brightness(.74) saturate(.9); }
+.w.dk .w-badge-ic::after { border-color: rgba(255,255,255,.16); }
 
 /* controls */
 .w-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; font-family: Inter_500Medium !important; font-size: 14px; white-space: nowrap; transition: transform .16s, filter .2s, background-color .2s, box-shadow .2s; border: 1px solid transparent !important; user-select: none; }
@@ -174,16 +178,18 @@ export function cssVars(t: Theme): Record<string, string> {
     '--text': t.text, '--text2': t.text2, '--text3': t.text3, '--ink': t.ink, '--onInk': t.onInk, '--accent': t.accent, '--accentSoft': t.accentSoft,
     '--lime': t.lime, '--onLime': t.onLime, '--good': t.good, '--goodSoft': t.goodSoft, '--warn': t.warn, '--warnSoft': t.warnSoft,
     '--bad': t.bad, '--badSoft': t.badSoft, '--info': t.info, '--infoSoft': t.infoSoft,
-    '--glass': d ? 'rgba(20,20,20,0.62)' : 'rgba(255,255,255,0.58)',
-    '--field': d ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.75)',
-    '--btn2': d ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.7)',
-    '--btn2Hi': d ? 'rgba(255,255,255,0.11)' : '#FFFFFF',
-    '--hover': d ? 'rgba(255,255,255,0.05)' : 'rgba(30,58,95,0.045)',
-    '--selected': d ? 'rgba(143,182,218,0.12)' : 'rgba(120,170,215,0.16)',
-    '--cardShadow': d ? '0 14px 30px rgba(0,0,0,0.35)' : '0 14px 30px rgba(42,71,102,0.07)',
-    '--cardShadowHi': d ? '0 22px 44px rgba(0,0,0,0.5)' : '0 22px 44px rgba(42,71,102,0.13)',
+    '--glass': d ? 'rgba(14,19,27,0.68)' : 'rgba(255,255,255,0.58)',
+    '--field': d ? 'rgba(160,192,235,0.05)' : 'rgba(255,255,255,0.75)',
+    '--btn2': d ? 'rgba(160,192,235,0.08)' : 'rgba(255,255,255,0.7)',
+    '--btn2Hi': d ? 'rgba(160,192,235,0.14)' : '#FFFFFF',
+    '--hover': d ? 'rgba(150,190,240,0.06)' : 'rgba(30,58,95,0.045)',
+    '--selected': d ? 'rgba(130,178,233,0.14)' : 'rgba(120,170,215,0.16)',
+    '--cardShadow': d ? 'inset 0 1px 0 rgba(200,222,255,0.06), 0 18px 40px rgba(0,0,0,0.42)' : '0 14px 30px rgba(42,71,102,0.07)',
+    '--cardShadowHi': d ? 'inset 0 1px 0 rgba(200,222,255,0.08), 0 26px 50px rgba(0,0,0,0.55)' : '0 22px 44px rgba(42,71,102,0.13)',
     '--inkFill': d ? 'none' : `${GRAIN}, linear-gradient(135deg, #3B4756 0%, #1B232C 55%, #10151B 100%)`,
     '--grain': d ? GRAIN_DARK : GRAIN,
-    '--bubble': d ? '#2E4B66' : t.ink,
+    /** In the dark, a faint light from above on every card, like Apple's dark materials. */
+    '--sheen': d ? 'linear-gradient(180deg, rgba(190,215,250,0.045) 0%, rgba(190,215,250,0) 46%)' : 'linear-gradient(transparent, transparent)',
+    '--bubble': d ? '#2A4C74' : t.ink,
   };
 }

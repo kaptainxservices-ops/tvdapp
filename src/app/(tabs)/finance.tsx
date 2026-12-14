@@ -12,7 +12,7 @@ import { lastReminderText, openBulkReminder, overdueClients } from '@/components
 import { Spark } from '@/components/charts';
 import { Screen } from '@/components/screen';
 import { compact, convert, date, money, toGBP } from '@/lib/format';
-import { bankBalance, canSeeBanks, docOutstanding, inScope, overdueDays, overdueDocs, partyName, payableDocs, receivableDocs, sumOutstanding, totalCash } from '@/store/selectors';
+import { bankBalance, canSeeBanks, docOutstanding, inScope, overdueDays, overdueDocs, partyName, payableDocs, receivableDocs, sumOutstanding, totalCash, hideIntercompany, isIntercompanyPayment } from '@/store/selectors';
 import { act, useApp } from '@/store/store';
 import { useTheme } from '@/theme';
 import { GrainCard } from '@/components/premium';
@@ -31,7 +31,7 @@ function Finance() {
   const overdue = sumOutstanding(overdueDocs(s));
   const [start, end] = FY_RANGE[s.settings.fy];
   const prior = s.settings.fy === 'FY 2025–26';
-  const pays = s.payments.filter((p) => inScope(scope, p.company) && p.at >= start && p.at.slice(0, 10) <= end);
+  const pays = s.payments.filter((p) => inScope(scope, p.company) && !(hideIntercompany(s, scope) && isIntercompanyPayment(p)) && p.at >= start && p.at.slice(0, 10) <= end);
   const sum = (kinds: string[]) => pays.filter((p) => kinds.includes(p.kind)).reduce((a, p) => a + Math.abs(toGBP(p.amount, p.currency)), 0);
   const banks = s.banks.filter((b) => inScope(scope, b.company));
   const canBanks = canSeeBanks(s);

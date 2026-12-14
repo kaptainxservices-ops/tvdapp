@@ -86,6 +86,8 @@ export interface ChatMsg { id: string; from: 'user' | 'ai'; text: string; at: st
 
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
+  /** In a single-company view, count and list UK↔NL transfer paperwork. The combined view always leaves it out. */
+  showIntercompany?: boolean;
   /** What employees cannot see unless the owner grants it, and the limits on any grant. */
   privacy: { mask: Record<PrivacyField, boolean>; maxHours: number; requireReason: boolean };
   hideCost: boolean; hideContacts: boolean; watermark: boolean; blockExport: boolean; approvedDevicesOnly: boolean; twoStep: boolean; unusualAlerts: boolean;

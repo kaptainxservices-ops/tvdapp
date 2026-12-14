@@ -4,7 +4,7 @@
  */
 import { usePathname } from 'expo-router';
 import {
-  ArrowUp, BarChart3, Bell, Boxes, ChevronsUpDown, FilePlus2, FileText, Handshake, Home, ListChecks, Lock, MessageCircle, Monitor, Moon, PanelRightClose,
+  ArrowLeftRight, ArrowUp, BarChart3, Bell, Boxes, ChevronsUpDown, FilePlus2, FileText, Handshake, Home, ListChecks, Lock, MessageCircle, Monitor, Moon, PanelRightClose,
   Plus, Repeat, Search, Settings, ShoppingCart, Sun, Trophy, UserPlus, Users, Wallet, X, type LucideIcon,
 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +18,7 @@ import { Orb } from '@/components/orb';
 import { openSheet } from '@/components/overlay';
 import { openSearch } from '@/components/search';
 import { NewTask } from '@/components/tasks';
+import { NewTransfer } from '@/app/transfers';
 import { ask, respond } from '@/ai/engine';
 import { ago } from '@/lib/format';
 import { canApprove, me } from '@/store/selectors';
@@ -58,8 +59,9 @@ function useNav(): { main: NavItem[]; more: NavItem[] } {
     { label: 'Mercer', href: '/mercer', icon: Repeat, match: [] },
     { label: 'Clients', href: '/clients', icon: Users, match: ['/client', '/map-clients'] },
     { label: 'Stock', href: '/inventory', icon: Boxes, match: ['/product'] },
+    ...(employee ? [] : [{ label: 'UK ↔ NL', href: '/transfers', icon: ArrowLeftRight, match: [], badge: s.transfers.filter((t) => t.status === 'transit').length }]),
     { label: 'Documents', href: '/documents', icon: FileText, match: ['/doc', '/pi', '/po', '/note', '/compliance'], badge: pendingDocs },
-    { label: employee ? 'Payments' : 'Money', href: '/finance', icon: Wallet, match: ['/payment', '/collections', '/banks', '/transfers'] },
+    { label: employee ? 'Payments' : 'Money', href: '/finance', icon: Wallet, match: ['/payment', '/collections', '/banks'] },
     ...(employee ? [] : [{ label: 'Reports', href: '/reports', icon: BarChart3, match: ['/sales', '/purchases'] }]),
     employee ? { label: 'My results', href: `/team/${user.id}`, icon: Trophy, match: ['/team'] } : { label: 'Team', href: '/team', icon: Trophy, match: [] },
   ];
@@ -178,7 +180,17 @@ function TopBar({ assistantHidden, onAssistant, count, peek, onPeek }: { assista
       </button>
       <div style={{ flex: 1 }} />
       {s.role !== 'employee' ? (
-        <Segmented items={[{ key: 'ALL', label: 'Combined' }, { key: 'UK', label: 'TVD UK' }, { key: 'NL', label: 'TVD NL' }] as const} value={s.scope} onChange={(k) => act.setScope(k)} />
+        <>
+          <Segmented items={[{ key: 'ALL', label: 'Combined' }, { key: 'UK', label: 'TVD UK' }, { key: 'NL', label: 'TVD NL' }] as const} value={s.scope} onChange={(k) => act.setScope(k)} />
+          {/* One company on its own can show or hide the paperwork of UK ↔ NL transfers; Combined always hides it, since it would count twice. */}
+          {s.scope !== 'ALL' ? (
+            <button type="button" className={cx('w-chip', s.settings.showIntercompany && 'on')} aria-pressed={!!s.settings.showIntercompany}
+              title={s.settings.showIntercompany ? 'Showing UK ↔ NL transfer paperwork. Click to hide it.' : 'UK ↔ NL transfer paperwork is hidden. Click to show it.'}
+              onClick={() => act.setSettings({ showIntercompany: !s.settings.showIntercompany })} style={{ height: 36 }}>
+              <Icon icon={ArrowLeftRight} size={14} />{s.settings.showIntercompany ? 'Transfers shown' : 'Transfers hidden'}
+            </button>
+          ) : null}
+        </>
       ) : <span className="w-pill">TVD {s.scope === 'ALL' ? 'UK' : s.scope}</span>}
       <Menu width={250}
         items={[
@@ -189,6 +201,7 @@ function TopBar({ assistantHidden, onAssistant, count, peek, onPeek }: { assista
           { key: 'd', label: '', divider: true, onSelect: () => {} },
           { key: 'client', label: 'Client', icon: UserPlus, onSelect: () => openSheet('Add client', (close) => <AddParty kind="client" close={close} />) },
           { key: 'supplier', label: 'Supplier', icon: UserPlus, onSelect: () => openSheet('Add supplier', (close) => <AddParty kind="supplier" close={close} />) },
+          ...(s.role !== 'employee' ? [{ key: 'transfer', label: 'Stock transfer UK ↔ NL', icon: ArrowLeftRight, onSelect: () => openSheet('New transfer', (close) => <NewTransfer close={close} initialFrom={s.scope === 'NL' ? 'NL' : 'UK'} />) }] : []),
           ...(s.role !== 'employee' ? [{ key: 'task', label: 'Task', icon: ListChecks, onSelect: () => openSheet('New task', (close) => <NewTask close={close} />) }] : []),
         ]}
         trigger={(open, toggle) => <Btn kind="primary" icon={Plus} onClick={toggle} style={{ paddingRight: 22 }}>New</Btn>}
@@ -406,7 +419,7 @@ export function WebShell({ children }: { children: React.ReactNode }) {
 
   const right = showDock ? PANEL + GAP * 2 : 0;
   return (
-    <div className="w" style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: t.bg, ...(cssVars(t) as React.CSSProperties) }}>
+    <div className={cx('w', t.dark && 'dk')} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: t.bg, ...(cssVars(t) as React.CSSProperties) }}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none"><Backdrop /></View>
       <Sidebar />
       <main style={{ position: 'absolute', top: 0, bottom: 0, left: SIDE + GAP * 2, right, transition: 'right .5s cubic-bezier(.2,.8,.2,1)' }}>

@@ -9,7 +9,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import type { AppState } from '@/data/types';
 import { date, money } from '@/lib/format';
-import { docOutstanding, partyName, suppliers, visibleClients, visibleDeals, visibleDocs } from '@/store/selectors';
+import { docOutstanding, partyName, suppliers, visibleClients, visibleDeals, visibleDocs, listedDocs } from '@/store/selectors';
 import { useApp } from '@/store/store';
 import { useTheme } from '@/theme';
 import { go } from './common';
@@ -73,7 +73,7 @@ function SearchPanel({ close }: { close: () => void }) {
   const open = (href: string) => { close(); setTimeout(() => go(href), 60); };
   const role = s.role[0];
   const quick = SCREENS.filter(([title, , , , r]) => QUICK.includes(title) && r.includes(role));
-  const recent = visibleDocs(s).slice(0, 4);
+  const recent = listedDocs(s).slice(0, 4);
   return (
     <View style={{ gap: 16, minHeight: 420 }}>
       <SearchBar autoFocus value={q} onChange={setQ} placeholder="Clients, products, INV-…, screens" onSubmit={() => { const first = found[0]?.[1][0]; if (first) open(first.href); }} />

@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Boxes, ChevronDown, ChevronUp, FolderOpen, Network, Repeat, Bell, Send, Tag, ClipboardList, FilePlus2, Handshake, Plus, Truck, Wallet, BarChart3, Contact, type LucideIcon } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeftRight, BookOpen, Boxes, ChevronDown, ChevronUp, FolderOpen, Network, Repeat, Bell, Send, Tag, ClipboardList, FilePlus2, Handshake, Plus, Truck, Wallet, BarChart3, Contact, type LucideIcon } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -133,11 +133,11 @@ function MobileHome() {
   ];
   const quick = employee
     ? [{ icon: Plus, label: 'New deal', href: '/deal/new' }, { icon: FilePlus2, label: 'New proforma', href: '/pi/new' }, { icon: ClipboardList, label: 'Tasks', href: '/tasks' }, { icon: Contact, label: 'Clients', href: '/clients' }]
-    : [{ icon: Plus, label: 'New deal', href: '/deal/new' }, { icon: FilePlus2, label: 'New proforma', href: '/pi/new' }, { icon: Wallet, label: 'Payment', href: 'pay' }, { icon: BarChart3, label: 'Reports', href: '/reports' }];
+    : [{ icon: Plus, label: 'New deal', href: '/deal/new' }, { icon: FilePlus2, label: 'New proforma', href: '/pi/new' }, { icon: Wallet, label: 'Payment', href: 'pay' }, { icon: ArrowLeftRight, label: 'UK ↔ NL', href: '/transfers' }];
 
   const extra = employee
     ? [{ icon: Tag, label: 'Selling', href: '/documents?lens=sales' }, { icon: FolderOpen, label: 'Documents', href: '/documents' }, { icon: Boxes, label: 'Stock', href: '/inventory' }, { icon: Send, label: 'Messages', href: '/chat' }]
-    : [{ icon: Contact, label: 'Clients', href: '/clients' }, { icon: ClipboardList, label: 'Tasks', href: '/tasks' }, { icon: FolderOpen, label: 'Documents', href: '/documents' }, s.role === 'owner' ? { icon: Network, label: 'Map clients', href: '/map-clients' } : { icon: Boxes, label: 'Stock', href: '/inventory' }];
+    : [{ icon: BarChart3, label: 'Reports', href: '/reports' }, { icon: Contact, label: 'Clients', href: '/clients' }, { icon: FolderOpen, label: 'Documents', href: '/documents' }, s.role === 'owner' ? { icon: Network, label: 'Map clients', href: '/map-clients' } : { icon: Boxes, label: 'Stock', href: '/inventory' }];
   const header = (
     <View style={{ gap: 18 }}>
       <Row between>

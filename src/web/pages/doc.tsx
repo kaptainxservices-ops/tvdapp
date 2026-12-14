@@ -1,7 +1,7 @@
 /** Website document: the paper large on the left, and everything you do with it in one column on the right. */
 import { useLocalSearchParams } from 'expo-router';
 import {
-  BellRing, Check, Download, FileMinus2, FilePlus2, Handshake, Link2, Mail, MoreHorizontal, Paperclip, PenLine, Send, Ship, Trash2, UserRound, Wallet, X,
+  ArrowLeftRight, BellRing, Check, Download, FileMinus2, FilePlus2, Handshake, Link2, Mail, MoreHorizontal, Paperclip, PenLine, Send, Ship, Trash2, UserRound, Wallet, X,
 } from 'lucide-react-native';
 import React from 'react';
 
@@ -33,6 +33,7 @@ export default function WebDoc() {
   const approver = canApprove(s);
   const supplierSide = doc.type === 'PO' || doc.type === 'SINV';
   const internal = doc.partyId.startsWith('ic_');
+  const transfer = internal ? s.transfers.find((t) => doc.notes === `Intercompany transfer ${t.ref}`) : undefined;
   const owed = docOutstanding(doc);
   const open = owed > 0 && ['PO', 'INV', 'PI'].includes(doc.type) && !WAITING.includes(doc.status) && !internal;
   const canPay = s.role === 'owner' || (s.role === 'admin' && s.settings.adminPerms['Record payments']);
@@ -110,6 +111,7 @@ export default function WebDoc() {
           <Card style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <Status s={doc.status} />
+              {internal ? <Pill tone="accent">Intercompany</Pill> : null}
               {doc.signed ? <Pill tone="good">Signed</Pill> : null}
               {late ? <Pill tone="bad">{late} days late</Pill> : null}
               {doc.stockEffect !== undefined ? <Pill tone="accent">{doc.stockEffect ? 'Moves stock' : 'No stock effect'}</Pill> : null}
@@ -137,10 +139,11 @@ export default function WebDoc() {
             ) : null}
           </Card>
 
-          {!internal || deal ? (
+          {!internal || deal || transfer ? (
             <div className="w-card" style={{ padding: 6 }}>
               <div className="w-list">
                 {!internal ? <Row left={<Badge icon={UserRound} size={36} />} title={partyName(s, doc.partyId)} sub={supplierSide ? 'Supplier account' : 'Client account'} chevron onClick={() => go(`/client/${doc.partyId}`)} /> : null}
+                {transfer ? <Row left={<Badge icon={ArrowLeftRight} size={36} />} title={`Transfer ${transfer.ref}`} sub={`TVD ${transfer.from} → TVD ${transfer.to} · two documents in each company`} chevron onClick={() => go('/transfers')} /> : null}
                 {deal ? <Row left={<Badge icon={Handshake} size={36} />} title={`Deal ${deal.ref}`} sub="Steps, payments and every document" chevron onClick={() => go(`/deal/${deal.id}`)} /> : null}
               </div>
             </div>

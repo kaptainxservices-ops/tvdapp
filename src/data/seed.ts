@@ -3,7 +3,7 @@ import type {
 } from './types';
 import { addDays, FX, TODAY } from '@/lib/format';
 
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 13;
 
 export const VAT_CATEGORIES: Record<string, number> = {
   'Standard 20%': 0.2,
@@ -321,7 +321,8 @@ export function buildSeed(): AppState {
 
   // Paperwork for the two seeded intercompany transfers.
   ([['IC-0041', 'UK', 'NL', 'EUR', 'p_17', 25, 745, 2], ['IC-0038', 'NL', 'UK', 'GBP', 'p_ipad', 10, 441, 26]] as const).forEach(([ic, from, to, currency, productId, qty, price, age]) => {
-    ([['PI', from, to], ['PO', to, from], ['INV', from, to]] as const).forEach(([type, company, other]) => {
+    // Sender: proforma and sales invoice. Receiver: purchase order and the supplier bill.
+    ([['PI', from, to], ['PO', to, from], ['INV', from, to], ['SINV', to, from]] as const).forEach(([type, company, other]) => {
       const date = addDays(TODAY, -age);
       docs.push({
         id: `doc_${docs.length + 1}`, ref: nextRef(company, type), type, company, partyId: other === 'UK' ? 'ic_uk' : 'ic_nl', currency,
