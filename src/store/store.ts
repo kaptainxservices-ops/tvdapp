@@ -5,6 +5,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import { buildSeed, DOC_LABEL, lineNet, SEED_VERSION, STAGE_DOC, STAGE_LABEL, STAGES, VAT_CATEGORIES } from '@/data/seed';
 import type {
@@ -44,6 +45,9 @@ export async function hydrate() {
   } catch {
     // A corrupt or unavailable cache falls back to the seed data.
   }
+  // The website is a shared demo link: open straight into the app. Sign-in is simulated anyway, so nothing is
+  // protected by it. The phone app keeps its Face ID screen, and Lock in the account menu still shows it here.
+  if (Platform.OS === 'web' && !state.signedIn) state = { ...state, signedIn: true };
   hydrated = true;
   emit();
   // Rates drift a little each time the app opens, like a live feed would.
