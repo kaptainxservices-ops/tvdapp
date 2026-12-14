@@ -3,7 +3,7 @@ import type {
 } from './types';
 import { addDays, FX, TODAY } from '@/lib/format';
 
-export const SEED_VERSION = 14;
+export const SEED_VERSION = 15;
 
 export const VAT_CATEGORIES: Record<string, number> = {
   'Standard 20%': 0.2,
@@ -51,8 +51,8 @@ const products: Product[] = [
 ].map(([id, brand, model, category, storage, colour, spec, cost, price, reorder, swatch]) => ({ id, brand, model, category, storage, colour, spec, cost, price, reorder, swatch } as Product));
 
 const users: User[] = [
-  { id: 'u_owner', name: 'Vikram Desai', role: 'owner', title: 'Owner & Director', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
-  { id: 'u_priya', name: 'Sameer Shah', role: 'admin', title: 'Operations Admin', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
+  { id: 'u_owner', name: 'Sameer Shah', role: 'owner', title: 'Owner & Director', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
+  { id: 'u_priya', name: 'Veer Shah', role: 'admin', title: 'Operations Admin', commissionPct: 0, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_rahul', name: 'Rahul Mehta', role: 'employee', title: 'Senior Trader · UK', commissionPct: 8, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_dhruv', name: 'Dhruv Patel', role: 'employee', title: 'Trader · UK', commissionPct: 7, probation: false, active: true, twoStep: true, deviceApproved: true },
   { id: 'u_aisha', name: 'Aisha Khan', role: 'employee', title: 'Account Manager · UK', commissionPct: 7, probation: false, active: true, twoStep: false, deviceApproved: true },
@@ -374,7 +374,7 @@ export function buildSeed(): AppState {
       { id: 'n6', kind: 'price', title: 'Supplier price discrepancy detected', body: 'Supplier invoice on TVD-D-2505 differs from the PO by £3 a unit.', at: h(29), read: false, route: '/ai/insights', forRoles: ['owner'] },
       { id: 'n7', kind: 'payment', title: 'Payment received', body: 'Van Dijk Telecom paid in full for TVD-D-2508.', at: h(31), read: true, route: '/deal/d_508', forRoles: ['owner', 'admin'] },
       { id: 'n8', kind: 'arrival', title: 'Pre-alert sent', body: 'Warehouse is packing TVD-D-2507 while payment is pending.', at: h(50), read: true, route: '/deal/d_507', forRoles: ['owner', 'admin', 'employee'], forUserId: 'u_aisha' },
-      { id: 'n9', kind: 'task', title: 'New instruction from Vikram', body: 'Chase ABC Trading for the invoice balance.', at: h(20), read: false, route: '/tasks', forRoles: ['employee'], forUserId: 'u_rahul' },
+      { id: 'n9', kind: 'task', title: 'New instruction from Sameer', body: 'Chase ABC Trading for the invoice balance.', at: h(20), read: false, route: '/tasks', forRoles: ['employee'], forUserId: 'u_rahul' },
     ],
     activity: [
       { id: 'a1', at: h(1), userId: 'u_dhruv', action: 'Submitted deal for approval', target: 'TVD-D-2502', company: 'UK' },
