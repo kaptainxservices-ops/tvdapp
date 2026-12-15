@@ -23,7 +23,7 @@ export function Backdrop() {
         <Circle cx="30" cy="430" r="210" fill="url(#bLime)" />
         <Circle cx="380" cy="800" r="250" fill="url(#bMint)" />
       </Svg>
-      <GrainLayer opacity={t.dark ? 0.1 : 0.22} />
+      {t.dark ? null : <GrainLayer opacity={0.22} />}
     </View>
   );
 }
